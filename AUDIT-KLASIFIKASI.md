@@ -1,7 +1,6 @@
 # Audit 42 titik — 15 Desember 2026
 
-Penggolongan mengikuti pendekatan edukatif yang digunakan atlas (bukan status FKTP/FKRTL JKN atau penetapan rujukan). Nama dan koordinat asli dipertahankan untuk audit. Untuk sumber yang hanya terbaca melalui hasil indeks, akses halaman lengkap belum dapat dipastikan. Kontak tidak diuji langsung.
-
+Penggolongan mengikuti pendekatan edukatif yang digunakan atlas (bukan status FKTP/FKRTL JKN atau penetapan rujukan).
 | Nama pada data | Hasil | Dasar / tindak lanjut |
 |---|---|---|
 | Balai Besar Teknik Kesehatan Lingkungan dan Pengendalian Penyakit Jakarta | Penunjang | Institusi berkembang menjadi Balai Besar Laboratorium Kesehatan Masyarakat; fungsi laboratorium kesehatan masyarakat. [Sumber](https://bblkmjakarta.org/sejarah-bblkm-jakarta/) |
