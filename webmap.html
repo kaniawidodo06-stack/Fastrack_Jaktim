@@ -1,0 +1,2441 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FasTrack Jaktim | WebGIS</title>
+<link rel="stylesheet" href="css/leaflet.css">
+
+<style>
+:root{
+ --red:#db394c;
+ --navy:#19304b;
+ --blue:#2678de;
+ --muted:#64748b;
+ --border:#e4eaf1;
+ --gold:#edae23;
+}
+*{box-sizing:border-box}
+html,body{
+ height:100%;
+ margin:0;
+ font-family:Segoe UI,Arial,sans-serif;
+ color:var(--navy);
+}
+[hidden]{display:none!important}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+/* HEADER */
+header{
+ height:72px;
+ padding:10px 22px;
+ background:white;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ border-bottom:1px solid var(--border);
+ position:relative;
+ z-index:1100;
+}
+.brand{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ color:var(--navy);
+ text-decoration:none;
+ font-size:22px;
+ font-weight:850;
+}
+.brand b{color:var(--red)}
+.brand-icon{
+ width:44px;
+ height:44px;
+ background:var(--red);
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+}
+.brand-icon svg{
+ width:24px;
+ height:24px;
+ display:block;
+}
+.header-right{
+ display:flex;
+ align-items:center;
+ gap:14px;
+}
+.back{
+ color:#475569;
+ text-decoration:none;
+ font-size:12px;
+ font-weight:750;
+}
+.lang-switch{
+ background:#f1f5f9;
+ border-radius:30px;
+ padding:4px;
+ display:flex;
+ gap:3px;
+}
+.lang-btn{
+ border:0;
+ background:transparent;
+ padding:8px 12px;
+ border-radius:25px;
+ font-size:12px;
+ font-weight:800;
+ color:#64748b;
+}
+.lang-btn.active{
+ background:var(--red);
+ color:white;
+}
+
+/* LAYOUT */
+.app{
+ display:flex;
+ position:relative;
+ height:calc(100dvh - 72px);
+}
+.sidebar{
+ width:355px;
+ flex-shrink:0;
+ padding:22px 19px;
+ background:white;
+ border-right:1px solid var(--border);
+ overflow-y:auto;
+ z-index:800;
+}
+.sidebar h2{
+ font-size:21px;
+ margin:0 0 8px;
+}
+.desc{
+ font-size:13px;
+ color:var(--muted);
+ line-height:1.7;
+ margin:0 0 17px;
+}
+.field-label{
+ display:block;
+ font-size:12px;
+ font-weight:750;
+ color:#475569;
+ margin:12px 0 6px;
+}
+input,select{
+ width:100%;
+ padding:11px 12px;
+ border:1px solid #d7e0e9;
+ border-radius:10px;
+ background:white;
+ color:#27384c;
+ font-size:13px;
+}
+input:focus,select:focus{
+ outline:2px solid #ffd4d9;
+ border-color:var(--red);
+}
+.actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin-top:16px;
+}
+.btn{
+ border:0;
+ border-radius:9px;
+ background:var(--red);
+ color:white;
+ font-size:12px;
+ font-weight:750;
+ padding:10px 12px;
+}
+.btn.secondary{
+ background:#edf2f7;
+ color:#334155;
+}
+.btn.blue{background:var(--blue)}
+.btn:hover{filter:brightness(.95)}
+.list-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ font-weight:800;
+ font-size:12px;
+ margin:24px 0 12px;
+}
+#count{color:var(--red)}
+.facility-card{
+ border:1px solid var(--border);
+ background:white;
+ border-radius:13px;
+ padding:14px;
+ margin-bottom:10px;
+}
+.facility-card:hover{
+ border-color:#efacb4;
+ background:#fffafa;
+}
+.facility-name{
+ font-size:14px;
+ font-weight:800;
+ line-height:1.5;
+}
+.facility-meta{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.6;
+ margin:7px 0 10px;
+}
+.card-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ margin-top:12px;
+}
+#map{
+ flex:1;
+ min-width:0;
+ height:100%;
+ background:#f7f9fc;
+ z-index:1;
+}
+.empty{
+ border:1px dashed #cbd5e1;
+ border-radius:10px;
+ padding:15px;
+ font-size:12px;
+ color:var(--muted);
+}
+.note{
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.65;
+}
+
+/* SIMBOL FASKES */
+.facility-pin{
+ width:25px;
+ height:25px;
+ border-radius:50%;
+ background:white;
+ border:2px solid #e31a1c;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ box-shadow:0 1px 5px #0003;
+}
+.facility-pin svg{
+ width:17px;
+ height:17px;
+ display:block;
+}
+
+/* TOL */
+.tol-sign{
+ display:inline-block;
+ background:#ffff00;
+ color:#ff00ff;
+ border:1px solid #000;
+ padding:0 2px;
+ font:600 7px/11px Arial,sans-serif;
+ text-align:center;
+ white-space:nowrap;
+}
+
+/* RATING */
+.rating-display{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:7px;
+ margin:7px 0;
+}
+.rating-stars{
+ color:var(--gold);
+ font-size:16px;
+ letter-spacing:1px;
+ line-height:1.2;
+}
+.rating-text{
+ font-size:11px;
+ color:#64748b;
+}
+.rating-button{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ border:1px solid #f2ddb0;
+ background:#fff8e7;
+ color:#936519;
+ border-radius:8px;
+ font-size:11px;
+ font-weight:750;
+ padding:7px 9px;
+}
+.rating-button:hover{
+ background:#ffefc4;
+}
+.rating-editor{
+ margin-top:9px;
+ padding:11px;
+ border:1px solid #f3e1bc;
+ border-radius:10px;
+ background:#fffcf5;
+}
+.rating-editor-title{
+ font-size:11px;
+ font-weight:750;
+ color:#705126;
+ margin-bottom:7px;
+}
+.star-buttons{
+ display:flex;
+ gap:3px;
+}
+.star-buttons button{
+ border:0;
+ background:transparent;
+ color:#cbd5e1;
+ font-size:27px;
+ line-height:1.1;
+ padding:2px 3px;
+}
+.star-buttons button.active{
+ color:var(--gold);
+}
+.rating-hint{
+ font-size:11px;
+ color:#8b6b37;
+ margin-top:7px;
+}
+.rating-editor-actions{
+ display:flex;
+ gap:7px;
+ margin-top:9px;
+}
+.rating-editor-actions .btn{
+ padding:8px 10px;
+}
+.rating-editor-actions .btn:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+/* POPUP */
+.popup-title{
+ font-weight:800;
+ color:#c82d3d;
+ font-size:16px;
+ line-height:1.5;
+}
+.popup-row{
+ font-size:12px;
+ line-height:1.6;
+ padding:5px 0;
+ border-bottom:1px solid #e9edf1;
+}
+.popup-row strong{color:#475569}
+.popup-actions{
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+ margin-top:11px;
+}
+.leaflet-popup-content-wrapper{
+ border-radius:13px;
+}
+
+/* KARTU RUTE */
+.route-card{
+ position:absolute;
+ left:371px;
+ top:16px;
+ width:315px;
+ max-width:calc(100vw - 36px);
+ border-radius:17px;
+ padding:18px;
+ border:1px solid var(--border);
+ background:white;
+ box-shadow:0 9px 35px #172c422a;
+ z-index:700;
+}
+.route-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:start;
+ gap:10px;
+}
+.route-head h3{
+ font-size:16px;
+ margin:0;
+}
+.route-close{
+ background:#f1f5f9;
+ border:0;
+ border-radius:8px;
+ color:#64748b;
+ font-size:18px;
+ padding:4px 9px;
+}
+.route-target{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.6;
+ margin:9px 0 15px;
+}
+.mode-label{
+ font-size:12px;
+ font-weight:750;
+ margin-bottom:8px;
+ color:#475569;
+}
+.modes{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:7px;
+}
+.mode{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ border:1px solid #e2e8f0;
+ border-radius:11px;
+ padding:11px 4px;
+ background:#f8fafc;
+ font-size:12px;
+ font-weight:700;
+ color:#475569;
+}
+.mode .emoji{font-size:23px}
+.mode.active{
+ border:2px solid var(--blue);
+ background:#eaf3ff;
+ color:#2168bc;
+}
+.route-status{
+ font-size:12px;
+ line-height:1.6;
+ margin-top:14px;
+ color:var(--muted);
+}
+.route-stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin:15px 0;
+}
+.route-stat{
+ border-radius:11px;
+ background:#f1f6fc;
+ padding:12px;
+}
+.route-stat strong{
+ display:block;
+ font-size:19px;
+ color:#2267bd;
+}
+.route-stat span{
+ font-size:11px;
+ color:var(--muted);
+}
+.route-note{
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.65;
+}
+.route-nav{
+ display:block;
+ background:var(--blue);
+ color:white;
+ text-decoration:none;
+ text-align:center;
+ padding:11px;
+ border-radius:9px;
+ font-size:12px;
+ font-weight:750;
+ margin-top:12px;
+}
+
+/* LEGENDA */
+.legend{
+ position:absolute;
+ bottom:20px;
+ right:18px;
+ background:#fffffff0;
+ border:1px solid var(--border);
+ border-radius:15px;
+ width:235px;
+ max-width:calc(100vw - 36px);
+ padding:15px;
+ box-shadow:0 7px 30px #172c421b;
+ z-index:700;
+}
+.legend h3{
+ font-size:13px;
+ margin:0 0 12px;
+}
+.legend-row{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin:10px 0;
+ font-size:12px;
+}
+.legend-symbol{
+ width:35px;
+ flex-shrink:0;
+}
+.legend-arteri{
+ height:6px;
+ background:#ff66ff;
+ border-top:1px solid black;
+ border-bottom:1px solid black;
+}
+.legend-kolektor{
+ height:4px;
+ background:#ff66ff;
+ border-top:1px solid black;
+}
+.legend-lokal{
+ height:4px;
+ background:white;
+ border-top:1px solid black;
+ border-bottom:1px solid black;
+}
+.legend-lingkungan{
+ height:2px;
+ background:#ff99ff;
+}
+.legend-boundary{
+ height:0;
+ border-top:2px dashed black;
+}
+.legend-route{
+ height:4px;
+ background:var(--blue);
+}
+.legend-tol{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ flex-shrink:0;
+ width:35px;
+ height:9px;
+ background:#ff66ff;
+ border-top:2px solid black;
+ border-bottom:2px solid black;
+}
+.legend-tol span{
+ background:#ffff00;
+ border:1px solid black;
+ color:#ff00ff;
+ padding:0 2px;
+ font:600 7px/11px Arial,sans-serif;
+}
+
+#mobileToggle{display:none}
+@media(max-width:760px){
+ header{padding:10px 12px}
+ .brand{font-size:17px}
+ .brand-icon{width:37px;height:37px}
+ .header-right{gap:8px}
+ .back{font-size:10px}
+ .sidebar{
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  width:min(350px,91vw);
+  transform:translateX(-105%);
+  transition:transform .2s;
+  box-shadow:4px 5px 20px #0002;
+ }
+ .sidebar.open{transform:translateX(0)}
+ #mobileToggle{
+  display:block;
+  position:absolute;
+  top:13px;
+  left:55px;
+  z-index:950;
+ }
+ .route-card{
+  top:65px;
+  left:10px;
+  width:min(315px,calc(100vw - 20px));
+ }
+ .legend{
+  right:10px;
+  bottom:10px;
+ }
+}
+body.story-embed header{display:none}
+body.story-embed .app{height:100dvh}
+</style>
+</head>
+
+<body>
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('story-embed');</script>
+
+<header>
+ <a href="index.html" class="brand">
+  <span class="brand-icon">
+   <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 4V20M4 12H20"
+     stroke="white"
+     stroke-width="4"
+     stroke-linecap="square"/>
+   </svg>
+  </span>
+  <span>FasTrack <b>Jaktim</b></span>
+ </a>
+
+ <div class="header-right">
+  <div class="lang-switch">
+   <button class="lang-btn" data-lang="id">ID</button>
+   <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+  <a href="index.html" class="back" data-i18n="back">
+   ← Kembali ke Beranda
+  </a>
+ </div>
+</header>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <h2 data-i18n="title">Temukan Fasilitas Kesehatan</h2>
+
+ <p class="desc" data-i18n="description">
+  Cari faskes berdasarkan nama, jenis, atau kecamatan.
+  Temukan rute dan beri rating langsung.
+ </p>
+
+ <label class="field-label" for="search"
+  data-i18n="searchLabel">Cari nama fasilitas</label>
+ <input id="search" type="search"
+  placeholder="Ketik nama faskes...">
+
+ <label class="field-label" for="groupFilter"
+  data-i18n="groupLabel">Kelompok fasilitas</label>
+ <select id="groupFilter"></select>
+
+ <label class="field-label" for="typeFilter"
+  data-i18n="typeLabel">Jenis fasilitas</label>
+ <select id="typeFilter"></select>
+
+ <label class="field-label" for="districtFilter"
+  data-i18n="districtLabel">Kecamatan</label>
+ <select id="districtFilter"></select>
+
+ <div class="actions">
+  <button id="locateBtn" class="btn secondary"
+   data-i18n="myLocation">📍 Lokasi Saya</button>
+  <button id="nearBtn" class="btn secondary"
+   data-i18n="nearest">Terdekat</button>
+  <button id="resetBtn" class="btn secondary"
+   data-i18n="reset">↺ Reset</button>
+ </div>
+
+ <div class="list-heading">
+  <span data-i18n="listTitle">DAFTAR FASILITAS</span>
+  <span id="count">0 hasil</span>
+ </div>
+
+ <div id="facilityList"></div>
+
+ <p class="note" data-i18n="ratingNote">
+  Rating berasal dari penilaian yang disimpan
+  pada browser ini, bukan Google Maps.
+ </p>
+</aside>
+
+<button class="btn" id="mobileToggle">☰</button>
+<main id="map"></main>
+
+<!-- KARTU RUTE -->
+<section class="route-card" id="routeCard" hidden>
+ <div class="route-head">
+  <h3 data-i18n="routeTitle">🧭 Rute Perjalanan</h3>
+  <button id="closeRoute" class="route-close">×</button>
+ </div>
+
+ <div id="routeTarget" class="route-target"></div>
+
+ <div class="mode-label" data-i18n="modeLabel">
+  Pilih moda transportasi
+ </div>
+
+ <div class="modes">
+  <button class="mode active" data-mode="mobil">
+   <span class="emoji">🚗</span>
+   <span data-i18n="car">Mobil</span>
+  </button>
+  <button class="mode" data-mode="motor">
+   <span class="emoji">🏍️</span>
+   <span data-i18n="motor">Motor</span>
+  </button>
+  <button class="mode" data-mode="jalan">
+   <span class="emoji">🚶</span>
+   <span data-i18n="walking">Jalan Kaki</span>
+  </button>
+ </div>
+
+ <p id="routeStatus" class="route-status"></p>
+
+ <div id="routeStats" class="route-stats" hidden>
+  <div class="route-stat">
+   <strong id="routeDistance">—</strong>
+   <span data-i18n="distance">Jarak perjalanan</span>
+  </div>
+  <div class="route-stat">
+   <strong id="routeDuration">—</strong>
+   <span data-i18n="duration">Estimasi waktu</span>
+  </div>
+ </div>
+
+ <p class="route-note" data-i18n="routeNote">
+  Estimasi tidak mencakup kondisi lalu lintas
+  real-time. Periksa kembali pembatasan jalan.
+ </p>
+
+ <a id="routeNav" class="route-nav"
+  target="_blank" rel="noopener noreferrer" hidden
+  data-i18n="navigation">
+  Buka Navigasi Eksternal ↗
+ </a>
+</section>
+
+<!-- LEGENDA -->
+<div class="legend">
+ <h3 data-i18n="legendTitle">Legenda Peta</h3>
+
+ <div id="legendBody">
+  <div class="legend-row">
+   <span style="font-size:22px;color:#e31a1c">✚</span>
+   <span data-i18n="facility">Faskes</span>
+  </div>
+
+  <div class="legend-row">
+   <span class="legend-tol"><span>TOL</span></span>
+   <span data-i18n="toll">Jalan Tol</span>
+  </div>
+
+  <div class="legend-row">
+   <i class="legend-symbol legend-arteri"></i>
+   <span data-i18n="artery">Jalan Arteri</span>
+  </div>
+
+  <div class="legend-row">
+   <i class="legend-symbol legend-kolektor"></i>
+   <span data-i18n="collector">Jalan Kolektor</span>
+  </div>
+
+  <div class="legend-row">
+   <i class="legend-symbol legend-lokal"></i>
+   <span data-i18n="local">Jalan Lokal</span>
+  </div>
+
+  <div class="legend-row">
+   <i class="legend-symbol legend-lingkungan"></i>
+   <span data-i18n="neighborhood">Jalan Lingkungan</span>
+  </div>
+
+  <div class="legend-row">
+   <i class="legend-symbol legend-boundary"></i>
+   <span data-i18n="boundary">Batas Administrasi</span>
+  </div>
+
+  <div class="legend-row">
+   <i class="legend-symbol legend-route"></i>
+   <span data-i18n="routeLegend">Rute Perjalanan</span>
+  </div>
+
+  <p class="note" data-i18n="sniNote">
+   Simbologi jalan menggunakan pendekatan
+   SNI 6502.2:2010.
+  </p>
+ </div>
+
+ <button id="legendBtn" class="btn secondary">
+  Sembunyikan Legenda
+ </button>
+</div>
+
+</div>
+
+<!-- DATA QGIS2WEB -->
+<script src="js/leaflet.js"></script>
+<script src="data/JakartaTimur_1.js"></script>
+<script src="data/JakartaTimur_ln_2.js"></script>
+<script src="data/KecamatanJakartaTimur_ln_3.js"></script>
+<script src="data/KelurahanJakartaTimur_ln_4.js"></script>
+<script src="data/Jalan_Jaktimcopy_5.js"></script>
+<script src="data/FaskesUpdate_Jaktim_6.js"></script>
+
+<script>
+"use strict";
+
+/* ====================================
+   1. KONFIGURASI BAHASA
+==================================== */
+
+const LANGUAGE={
+ id:{
+  back:"← Kembali ke Beranda",
+  title:"Temukan Fasilitas Kesehatan",
+  description:"Cari fasilitas kesehatan berdasarkan nama, jenis, dan kecamatan. Temukan rute serta beri rating langsung.",
+  searchLabel:"Cari nama fasilitas",
+  searchPlaceholder:"Ketik nama faskes...",
+  groupLabel:"Kelompok fasilitas",
+  typeLabel:"Jenis fasilitas",
+  districtLabel:"Kecamatan",
+  myLocation:"📍 Lokasi Saya",
+  nearest:"Terdekat",
+  reset:"↺ Reset",
+  listTitle:"DAFTAR FASILITAS",
+  ratingNote:"Rating hanya berasal dari penilaian yang tersimpan pada browser ini, bukan Google Maps.",
+  routeTitle:"🧭 Rute Perjalanan",
+  modeLabel:"Pilih moda transportasi",
+  car:"Mobil",
+  motor:"Motor",
+  walking:"Jalan Kaki",
+  distance:"Jarak perjalanan",
+  duration:"Estimasi waktu",
+  routeNote:"Estimasi tidak mencakup kemacetan real-time. Periksa aturan akses, terutama untuk motor dan jalan tol.",
+  navigation:"Buka Navigasi Eksternal ↗",
+  legendTitle:"Legenda Peta",
+  facility:"Faskes",
+  toll:"Jalan Tol",
+  artery:"Jalan Arteri",
+  collector:"Jalan Kolektor",
+  local:"Jalan Lokal",
+  neighborhood:"Jalan Lingkungan",
+  boundary:"Batas Administrasi",
+  routeLegend:"Rute Perjalanan",
+  sniNote:"Simbol jalan mengacu pada SNI 6502.2:2010; jalan lingkungan menggunakan pendekatan Jalan Lain.",
+  hideLegend:"Sembunyikan Legenda",
+  showLegend:"Tampilkan Legenda",
+  allGroups:"Semua kelompok",
+  allTypes:"Semua jenis",
+  allDistricts:"Semua kecamatan",
+  results:"hasil",
+  viewMap:"Lihat di Peta",
+  viewRoute:"Lihat Rute",
+  rate:"Beri Rating",
+  changeRate:"Ubah Rating",
+  save:"Simpan",
+  cancel:"Batal",
+  ratingTitle:"Penilaian kamu",
+  ratingHint:"Pilih 1 sampai 5 bintang",
+  ratingSaved:"Rating berhasil disimpan!",
+  ratingFail:"Rating gagal disimpan. Periksa pengaturan browser.",
+  noRating:"Belum ada rating",
+  oneRating:"1 penilaian",
+  manyRatings:"penilaian",
+  noResults:"Tidak ada fasilitas yang sesuai.",
+  noData:"Data fasilitas tidak terbaca.",
+  noName:"Fasilitas Kesehatan",
+  groupHospital:"Rumah Sakit",
+  groupPuskesmas:"Puskesmas",
+  groupClinic:"Klinik",
+  groupPractice:"Praktik Kesehatan",
+  groupPharmacy:"Farmasi",
+  groupLab:"Penunjang Medis",
+  groupUnknown:"Jenis Lainnya",
+  type:"Jenis",
+  group:"Kelompok",
+  category:"Kategori",
+  village:"Kelurahan",
+  district:"Kecamatan",
+  region:"Wilayah",
+  specialists:"Dokter Spesialis",
+  doctors:"Dokter Umum",
+  midwives:"Bidan",
+  nurses:"Perawat",
+  roadInfo:"Informasi Jalan",
+  roadClass:"Kelas Jalan",
+  roadWidth:"Lebar Jalan",
+  roadNotes:"Keterangan",
+  kmStraight:"km garis lurus",
+  locationWait:"Mengambil lokasi pengguna...",
+  routeWait:"Menghitung rute",
+  routeDone:"Rute berhasil dihitung untuk",
+  routeFailed:"Gagal menghitung rute",
+  noRoute:"Rute tidak ditemukan untuk moda ini.",
+  locationError:"Lokasi tidak tersedia. Izinkan akses lokasi dan gunakan localhost atau HTTPS.",
+  yourLocation:"Lokasi Anda",
+  destination:"Tujuan",
+  minutes:"menit",
+  hours:"jam"
+ },
+ en:{
+  back:"← Back to Home",
+  title:"Find Healthcare Facilities",
+  description:"Search for healthcare facilities by name, type, and district. Find routes and submit ratings directly.",
+  searchLabel:"Search facility name",
+  searchPlaceholder:"Type facility name...",
+  groupLabel:"Facility group",
+  typeLabel:"Facility type",
+  districtLabel:"District",
+  myLocation:"📍 My Location",
+  nearest:"Nearest",
+  reset:"↺ Reset",
+  listTitle:"FACILITY LIST",
+  ratingNote:"Ratings are based only on submissions saved in this browser, not Google Maps.",
+  routeTitle:"🧭 Travel Route",
+  modeLabel:"Choose transportation mode",
+  car:"Car",
+  motor:"Motorcycle",
+  walking:"Walking",
+  distance:"Travel distance",
+  duration:"Estimated time",
+  routeNote:"Estimates do not include real-time traffic. Verify access restrictions, especially motorcycles and toll roads.",
+  navigation:"Open External Navigation ↗",
+  legendTitle:"Map Legend",
+  facility:"Facilities",
+  toll:"Toll Road",
+  artery:"Arterial Road",
+  collector:"Collector Road",
+  local:"Local Road",
+  neighborhood:"Neighborhood Road",
+  boundary:"Administrative Boundary",
+  routeLegend:"Travel Route",
+  sniNote:"Road symbols refer to SNI 6502.2:2010; neighborhood roads approximate the Other Roads category.",
+  hideLegend:"Hide Legend",
+  showLegend:"Show Legend",
+  allGroups:"All groups",
+  allTypes:"All types",
+  allDistricts:"All districts",
+  results:"results",
+  viewMap:"View on Map",
+  viewRoute:"View Route",
+  rate:"Rate",
+  changeRate:"Edit Rating",
+  save:"Save",
+  cancel:"Cancel",
+  ratingTitle:"Your rating",
+  ratingHint:"Choose 1 to 5 stars",
+  ratingSaved:"Rating saved successfully!",
+  ratingFail:"Could not save the rating. Check your browser settings.",
+  noRating:"No ratings yet",
+  oneRating:"1 rating",
+  manyRatings:"ratings",
+  noResults:"No matching facilities.",
+  noData:"Facility data could not be loaded.",
+  noName:"Healthcare Facility",
+  groupHospital:"Hospitals",
+  groupPuskesmas:"Community Health Centers",
+  groupClinic:"Clinics",
+  groupPractice:"Health Practices",
+  groupPharmacy:"Pharmacy",
+  groupLab:"Medical Support",
+  groupUnknown:"Other Types",
+  type:"Type",
+  group:"Group",
+  category:"Category",
+  village:"Urban Village",
+  district:"District",
+  region:"Region",
+  specialists:"Specialist Doctors",
+  doctors:"General Practitioners",
+  midwives:"Midwives",
+  nurses:"Nurses",
+  roadInfo:"Road Information",
+  roadClass:"Road Class",
+  roadWidth:"Road Width",
+  roadNotes:"Description",
+  kmStraight:"km straight-line",
+  locationWait:"Getting your location...",
+  routeWait:"Calculating route for",
+  routeDone:"Route calculated for",
+  routeFailed:"Could not calculate route",
+  noRoute:"No route found for this mode.",
+  locationError:"Location unavailable. Allow location permission and use localhost or HTTPS.",
+  yourLocation:"Your Location",
+  destination:"Destination",
+  minutes:"min",
+  hours:"hr"
+ }
+};
+
+const $=id=>document.getElementById(id);
+
+let lang="id";
+try{
+ lang=localStorage.getItem("fastrack_lang")==="en"
+  ?"en":"id";
+}catch(e){}
+
+function t(key){
+ return LANGUAGE[lang][key]||key;
+}
+
+function text(v){
+ return v===null||v===undefined?"":String(v).trim();
+}
+
+function norm(v){
+ return text(v).toLocaleLowerCase("id");
+}
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+/* ====================================
+   2. KELOMPOK FASKES
+==================================== */
+
+const GROUPS={
+ "Rumah Sakit":{
+  label:"groupHospital",
+  types:["RS Khusus","RSIA","RSU","RSUD"]
+ },
+ "Puskesmas":{
+  label:"groupPuskesmas",
+  types:[
+   "Puskesmas Kecamatan",
+   "Puskesmas Kelurahan"
+  ]
+ },
+ "Klinik":{
+  label:"groupClinic",
+  types:[
+   "Klinik",
+   "Klinik Gigi",
+   "Klinik Kantor",
+   "Klinik Kecantikan",
+   "Klinik Pemerintah",
+   "Klinik Rutan"
+  ]
+ },
+ "Praktik Kesehatan":{
+  label:"groupPractice",
+  types:["Bidan","Praktek Mandiri"]
+ },
+ "Farmasi":{
+  label:"groupPharmacy",
+  types:["Apotek"]
+ },
+ "Penunjang Medis":{
+  label:"groupLab",
+  types:["Laboratorium"]
+ }
+};
+
+const TYPE_EN={
+ "Apotek":"Pharmacy",
+ "Bidan":"Midwife Practice",
+ "Klinik":"Clinic",
+ "Klinik Gigi":"Dental Clinic",
+ "Klinik Kantor":"Workplace Clinic",
+ "Klinik Kecantikan":"Beauty Clinic",
+ "Klinik Pemerintah":"Government Clinic",
+ "Klinik Rutan":"Detention Center Clinic",
+ "Laboratorium":"Laboratory",
+ "Praktek Mandiri":"Independent Practice",
+ "Puskesmas Kecamatan":"Subdistrict Health Center",
+ "Puskesmas Kelurahan":"Urban Village Health Center",
+ "RS Khusus":"Specialty Hospital",
+ "RSIA":"Maternity and Children's Hospital",
+ "RSU":"General Hospital",
+ "RSUD":"Regional Public Hospital"
+};
+
+function groupOf(type){
+ for(const [name,data] of Object.entries(GROUPS)){
+  if(data.types.some(v=>norm(v)===norm(type))){
+   return name;
+  }
+ }
+ return "Jenis Lainnya";
+}
+
+function groupName(name){
+ return t(GROUPS[name]?.label||"groupUnknown");
+}
+
+function typeName(type){
+ return lang==="en"?
+  (TYPE_EN[text(type)]||text(type)):
+  text(type);
+}
+
+function detailRow(key,value){
+ if(!text(value))return "";
+ return '<div class="popup-row"><strong>'+
+  safe(t(key))+':</strong> '+
+  safe(value)+'</div>';
+}
+
+/* ====================================
+   3. PETA
+==================================== */
+
+const map=L.map("map",{
+ zoomControl:false,
+ preferCanvas:true,
+ minZoom:9,
+ maxZoom:20
+});
+
+L.control.zoom({
+ position:"topright"
+}).addTo(map);
+
+const initialBounds=L.latLngBounds(
+ [-6.394480720824816,106.69878932887462],
+ [-6.092247263004529,107.22467603313953]
+);
+
+map.fitBounds(initialBounds);
+
+const basemap=L.tileLayer(
+ "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+ {
+  attribution:"Map data © Google",
+  maxNativeZoom:20,
+  maxZoom:20
+ }
+).addTo(map);
+
+[
+ ["wilayah",410],
+ ["batas",420],
+ ["jalan",430],
+ ["tolLabel",440],
+ ["routing",445],
+ ["faskes",450]
+].forEach(([name,z])=>{
+ map.createPane(name);
+ map.getPane(name).style.zIndex=z;
+});
+
+const overlays={};
+
+/* ====================================
+   4. LAYER ADMINISTRASI
+==================================== */
+
+if(typeof json_JakartaTimur_1!=="undefined"){
+ overlays["Jakarta Timur"]=L.geoJSON(
+  json_JakartaTimur_1,{
+   pane:"wilayah",
+   interactive:false,
+   style:{
+    color:"#232323",
+    weight:1,
+    fillColor:"#FFD8B2",
+    fillOpacity:.502
+   }
+  }
+ ).addTo(map);
+}
+
+if(typeof json_JakartaTimur_ln_2!=="undefined"){
+ overlays["Batas Jakarta Timur"]=L.geoJSON(
+  json_JakartaTimur_ln_2,{
+   pane:"batas",
+   interactive:false,
+   style:{color:"#000",weight:1}
+  }
+ ).addTo(map);
+}
+
+if(typeof json_KecamatanJakartaTimur_ln_3!=="undefined"){
+ overlays["Batas Kecamatan"]=L.geoJSON(
+  json_KecamatanJakartaTimur_ln_3,{
+   pane:"batas",
+   style:{color:"#000",weight:1}
+  }
+ ).addTo(map);
+}
+
+if(typeof json_KelurahanJakartaTimur_ln_4!=="undefined"){
+ overlays["Batas Kelurahan"]=L.geoJSON(
+  json_KelurahanJakartaTimur_ln_4,{
+   pane:"batas",
+   style:{color:"#000",weight:1}
+  }
+ ).addTo(map);
+}
+
+/* ====================================
+   5. SIMBOLOGI JALAN
+==================================== */
+
+function roadClass(feature){
+ const p=feature.properties||{};
+ const value=(
+  text(p.KELAS_JALA)+" "+
+  text(p.KETERANGAN)
+ ).toUpperCase();
+
+ if(/\bTOL\b/.test(value))return "TOL";
+ if(value.includes("ARTERI"))return "ARTERI";
+ if(value.includes("KOLEKTOR"))return "KOLEKTOR";
+ if(value.includes("LINGKUNGAN"))return "LINGKUNGAN";
+ if(value.includes("LOKAL"))return "LOKAL";
+ return "LAINNYA";
+}
+
+const roadGroup=L.layerGroup();
+const tolLabels=L.layerGroup();
+
+function addRoad(data,filter,style,interactive=false){
+ L.geoJSON(data,{
+  pane:"jalan",
+  filter,
+  style,
+  interactive,
+  onEachFeature:interactive?(f,l)=>{
+   l.on("click",()=>{
+    const p=f.properties||{};
+    l.bindPopup(
+     '<div class="popup-title">'+
+     safe(p.NAMA_JALAN||t("roadInfo"))+
+     '</div>'+
+     detailRow("roadClass",p.KELAS_JALA)+
+     detailRow("roadWidth",p.LEBAR_JALA)+
+     detailRow("roadNotes",p.KETERANGAN)
+    ).openPopup();
+   });
+  }:undefined
+ }).addTo(roadGroup);
+}
+
+if(typeof json_Jalan_Jaktimcopy_5!=="undefined"){
+ const roads=json_Jalan_Jaktimcopy_5;
+
+ addRoad(
+  roads,
+  f=>["TOL","ARTERI","KOLEKTOR","LOKAL"]
+   .includes(roadClass(f)),
+  f=>{
+   const c=roadClass(f);
+   return{
+    color:"#000",
+    weight:
+     c==="TOL"?6:
+     c==="ARTERI"?4:
+     c==="KOLEKTOR"?2.5:2
+   };
+  }
+ );
+
+ addRoad(roads,()=>true,f=>{
+  const styles={
+   TOL:{color:"#FF66FF",weight:4.6},
+   ARTERI:{color:"#FF66FF",weight:2.7},
+   KOLEKTOR:{color:"#FF66FF",weight:1.5},
+   LOKAL:{color:"#FFFFFF",weight:1},
+   LINGKUNGAN:{color:"#FF99FF",weight:1.15},
+   LAINNYA:{color:"#FF99FF",weight:1}
+  };
+  return{
+   ...styles[roadClass(f)],
+   lineCap:"butt",
+   lineJoin:"bevel"
+  };
+ },true);
+
+ addRoad(
+  roads,
+  f=>roadClass(f)==="TOL",
+  {color:"#000",weight:.8}
+ );
+
+ roadGroup.addTo(map);
+ overlays["Jaringan Jalan SNI"]=roadGroup;
+
+ const placed=[];
+
+ for(const f of (roads.features||[])){
+  if(placed.length>=7)break;
+  if(roadClass(f)!=="TOL"||!f.geometry)continue;
+
+  let coords=[];
+
+  if(f.geometry.type==="LineString"){
+   coords=f.geometry.coordinates;
+  }else if(f.geometry.type==="MultiLineString"){
+   coords=f.geometry.coordinates.reduce(
+    (a,b)=>b.length>a.length?b:a,[]
+   );
+  }
+
+  if(coords.length<2)continue;
+
+  const c=coords[Math.floor(coords.length/2)];
+
+  if(!c||!Number.isFinite(c[0])||
+     !Number.isFinite(c[1]))continue;
+
+  const ll=L.latLng(c[1],c[0]);
+
+  if(placed.some(p=>p.distanceTo(ll)<2000))continue;
+  placed.push(ll);
+
+  L.marker(ll,{
+   pane:"tolLabel",
+   interactive:false,
+   icon:L.divIcon({
+    className:"",
+    html:'<div class="tol-sign">TOL</div>',
+    iconSize:[24,12],
+    iconAnchor:[12,6]
+   })
+  }).addTo(tolLabels);
+ }
+}
+
+tolLabels.addTo(map);
+overlays["Label TOL"]=tolLabels;
+
+/* ====================================
+   6. PENYIMPANAN RATING
+==================================== */
+
+/*
+ localStorage hanya menyimpan rating
+ pada browser/perangkat yang sama.
+
+ Satu fasilitas = satu nilai rating aktif.
+ Menilai ulang akan memperbarui nilai lama.
+
+ Tidak menggunakan rating Google Maps.
+*/
+
+const RATING_STORAGE="fastrack_ratings_v1";
+
+function readRatings(){
+ try{
+  const data=JSON.parse(
+   localStorage.getItem(RATING_STORAGE)||"{}"
+  );
+  if(data&&typeof data==="object"&&!Array.isArray(data)){
+   return data;
+  }
+ }catch(e){}
+ return {};
+}
+
+let ratings=readRatings();
+
+/* Kunci stabil berdasarkan koordinat dan jenis.
+   FID digunakan jika tersedia.
+*/
+function ratingId(f){
+ const p=f.properties||{};
+ const sourceId=text(
+  p.fid??p.FID??p.OBJECTID??p.id
+ );
+ const coordinate=
+  f.latlng.lat.toFixed(6)+"_"+
+  f.latlng.lng.toFixed(6);
+
+ if(sourceId){
+  return "faskes_"+sourceId+"_"+coordinate;
+ }
+ return "faskes_"+coordinate+"_"+norm(p.jenis);
+}
+
+function getRating(f){
+ const id=ratingId(f);
+ const stored=ratings[id];
+
+ if(Number.isInteger(stored)&&
+    stored>=1&&stored<=5){
+  return stored;
+ }
+ return null;
+}
+
+function persistRating(f,value){
+ if(!Number.isInteger(value)||value<1||value>5){
+  return false;
+ }
+
+ const id=ratingId(f);
+ const copy={...ratings,[id]:value};
+
+ try{
+  localStorage.setItem(
+   RATING_STORAGE,
+   JSON.stringify(copy)
+  );
+  ratings=copy;
+  return true;
+ }catch(e){
+  return false;
+ }
+}
+
+function stars(value){
+ if(value===null)return "☆☆☆☆☆";
+ return "★".repeat(value)+"☆".repeat(5-value);
+}
+
+function ratingHTML(f){
+ const value=getRating(f);
+
+ return '<div class="rating-display">'+
+  '<span class="rating-stars">'+
+   safe(stars(value))+
+  '</span>'+
+  '<span class="rating-text">'+
+   (value===null?
+    safe(t("noRating")):
+    safe(value.toFixed(1)+" / 5 · "+
+      t("oneRating")))+
+  '</span>'+
+  '</div>';
+}
+
+/* ====================================
+   7. FASILITAS KESEHATAN
+==================================== */
+
+const facilities=[];
+const facilityGroup=L.layerGroup().addTo(map);
+
+function facilityIcon(){
+ return L.divIcon({
+  className:"",
+  html:
+   '<div class="facility-pin">'+
+   '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+   '<path d="M12 4V20M4 12H20" '+
+   'stroke="#e31a1c" stroke-width="4" '+
+   'stroke-linecap="square"/>'+
+   '</svg></div>',
+  iconSize:[25,25],
+  iconAnchor:[12,12],
+  popupAnchor:[0,-14]
+ });
+}
+
+function directionsURL(ll,mode="mobil"){
+ const travelmode=mode==="jalan"?"walking":"driving";
+
+ return "https://www.google.com/maps/dir/?api=1"+
+  "&destination="+encodeURIComponent(
+   ll.lat+","+ll.lng
+  )+"&travelmode="+travelmode;
+}
+
+function popupHTML(f,index){
+ const p=f.properties||{};
+ const rated=getRating(f)!==null;
+
+ return '<div style="min-width:210px">'+
+  '<div class="popup-title">'+
+  safe(p.nama_faske||t("noName"))+
+  '</div>'+
+  ratingHTML(f)+
+  '<button class="rating-button popup-rate" '+
+   'data-index="'+index+'">'+
+   '⭐ '+safe(t(rated?"changeRate":"rate"))+
+  '</button>'+
+  '<div class="popup-rating-editor" hidden></div>'+
+  detailRow("type",typeName(p.jenis))+
+  detailRow("group",groupName(groupOf(p.jenis)))+
+  detailRow("category",p.kategori_f)+
+  detailRow("village",p.kelurahan)+
+  detailRow("district",p.kecamatan)+
+  detailRow("region",p.wilayah)+
+  detailRow("specialists",p.jml_ds)+
+  detailRow("doctors",p.jml_du)+
+  detailRow("midwives",p.jml_bidan)+
+  detailRow("nurses",p.jml_perawa)+
+  '<div class="popup-actions">'+
+   '<button class="btn blue popup-route" '+
+   'data-index="'+index+'">'+
+   safe(t("viewRoute"))+
+   '</button>'+
+  '</div></div>';
+}
+
+if(typeof json_FaskesUpdate_Jaktim_6!=="undefined"){
+ L.geoJSON(json_FaskesUpdate_Jaktim_6,{
+  pointToLayer:(f,ll)=>{
+   return L.marker(ll,{
+    pane:"faskes",
+    icon:facilityIcon()
+   });
+  },
+  onEachFeature:(feature,layer)=>{
+   if(typeof layer.getLatLng!=="function")return;
+
+   const item={
+    properties:feature.properties||{},
+    marker:layer,
+    latlng:layer.getLatLng()
+   };
+
+   facilities.push(item);
+   facilityGroup.addLayer(layer);
+  }
+ });
+}
+
+function refreshPopups(){
+ facilities.forEach((f,index)=>{
+  f.marker.bindPopup(
+   popupHTML(f,index),
+   {maxWidth:340}
+  );
+ });
+}
+
+refreshPopups();
+overlays["Fasilitas Kesehatan"]=facilityGroup;
+
+/* ====================================
+   8. EDITOR RATING BINTANG
+==================================== */
+
+/*
+ Editor yang sama digunakan untuk:
+ - Daftar fasilitas
+ - Popup peta
+
+ Rating disimpan segera setelah menekan Simpan.
+*/
+
+function makeRatingEditor(f,onSaved,onCancel){
+ const box=document.createElement("div");
+ box.className="rating-editor";
+
+ const heading=document.createElement("div");
+ heading.className="rating-editor-title";
+ heading.textContent=t("ratingTitle");
+
+ const starRow=document.createElement("div");
+ starRow.className="star-buttons";
+
+ const hint=document.createElement("div");
+ hint.className="rating-hint";
+ hint.textContent=t("ratingHint");
+
+ const actions=document.createElement("div");
+ actions.className="rating-editor-actions";
+
+ const saveBtn=document.createElement("button");
+ saveBtn.className="btn";
+ saveBtn.textContent=t("save");
+
+ const cancelBtn=document.createElement("button");
+ cancelBtn.className="btn secondary";
+ cancelBtn.textContent=t("cancel");
+
+ let selected=getRating(f)||0;
+
+ function update(){
+  starRow.querySelectorAll("button").forEach(btn=>{
+   const n=Number(btn.dataset.star);
+   btn.classList.toggle("active",n<=selected);
+   btn.setAttribute(
+    "aria-pressed",
+    String(n===selected)
+   );
+  });
+
+  saveBtn.disabled=selected<1;
+  hint.textContent=selected?
+   selected+" / 5":t("ratingHint");
+ }
+
+ for(let n=1;n<=5;n++){
+  const button=document.createElement("button");
+  button.type="button";
+  button.dataset.star=String(n);
+  button.textContent="★";
+  button.setAttribute("aria-label",n+" stars");
+
+  button.onclick=()=>{
+   selected=n;
+   update();
+  };
+
+  starRow.appendChild(button);
+ }
+
+ saveBtn.onclick=()=>{
+  if(selected<1)return;
+
+  if(!persistRating(f,selected)){
+   alert(t("ratingFail"));
+   return;
+  }
+
+  onSaved();
+ };
+
+ cancelBtn.onclick=onCancel;
+
+ actions.append(saveBtn,cancelBtn);
+ box.append(heading,starRow,hint,actions);
+ update();
+
+ return box;
+}
+
+/* Rating pada popup */
+function bindPopupRating(popupElement){
+ const button=popupElement.querySelector(".popup-rate");
+
+ if(!button)return;
+
+ const index=Number(button.dataset.index);
+ const f=facilities[index];
+ if(!f)return;
+
+ button.addEventListener("click",()=>{
+  const editorHolder=popupElement.querySelector(
+   ".popup-rating-editor"
+  );
+
+  if(!editorHolder.hidden){
+   editorHolder.hidden=true;
+   editorHolder.replaceChildren();
+   return;
+  }
+
+  editorHolder.hidden=false;
+
+  const editor=makeRatingEditor(
+   f,
+   ()=>{
+    refreshPopups();
+    renderFacilities();
+    // Buka ulang popup dengan rating terbaru.
+    f.marker.openPopup();
+   },
+   ()=>{
+    editorHolder.hidden=true;
+    editorHolder.replaceChildren();
+   }
+  );
+
+  editorHolder.replaceChildren(editor);
+ });
+}
+
+map.on("popupopen",e=>{
+ const element=e.popup.getElement();
+ if(!element)return;
+
+ bindPopupRating(element);
+
+ const routeBtn=element.querySelector(".popup-route");
+
+ if(routeBtn){
+  routeBtn.addEventListener("click",()=>{
+   const f=facilities[Number(routeBtn.dataset.index)];
+   if(f)showRoute(f);
+  });
+ }
+});
+
+/* ====================================
+   9. ROUTING
+==================================== */
+
+const routeLayer=L.layerGroup().addTo(map);
+overlays["Rute Perjalanan"]=routeLayer;
+
+let userLocation=null;
+let myMarker=null;
+let activeFacility=null;
+let selectedMode="mobil";
+let routeToken=0;
+let sortNearest=false;
+let routeState="idle";
+let routeError="";
+let lastDistance=null;
+let lastDuration=null;
+
+const profiles={
+ mobil:"auto",
+ motor:"motorcycle",
+ jalan:"pedestrian"
+};
+
+function getUserLocation(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){
+   reject(new Error(t("locationError")));
+   return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+   pos=>{
+    userLocation=L.latLng(
+     pos.coords.latitude,
+     pos.coords.longitude
+    );
+
+    if(myMarker)map.removeLayer(myMarker);
+
+    myMarker=L.circleMarker(userLocation,{
+     radius:8,
+     color:"white",
+     weight:3,
+     fillColor:"#2678de",
+     fillOpacity:1
+    }).addTo(map);
+
+    myMarker.bindPopup(t("yourLocation"));
+
+    resolve(userLocation);
+   },
+   ()=>reject(new Error(t("locationError"))),
+   {
+    enableHighAccuracy:true,
+    timeout:15000,
+    maximumAge:30000
+   }
+  );
+ });
+}
+
+function decodePolyline6(code){
+ const coords=[];
+ let index=0,lat=0,lng=0;
+
+ while(index<code.length){
+  const delta=[];
+
+  for(let part=0;part<2;part++){
+   let result=0;
+   let shift=0;
+   let value;
+
+   do{
+    if(index>=code.length){
+     throw Error(t("noRoute"));
+    }
+
+    value=code.charCodeAt(index++)-63;
+    result|=(value&31)<<shift;
+    shift+=5;
+   }while(value>=32);
+
+   delta.push(
+    result&1?~(result>>1):(result>>1)
+   );
+  }
+
+  lat+=delta[0];
+  lng+=delta[1];
+
+  coords.push([lat/1e6,lng/1e6]);
+ }
+
+ return coords;
+}
+
+function formatTime(seconds){
+ const minutes=Math.max(
+  1,Math.round(seconds/60)
+ );
+
+ if(minutes<60){
+  return minutes+" "+t("minutes");
+ }
+
+ const h=Math.floor(minutes/60);
+ const m=minutes%60;
+
+ return h+" "+t("hours")+
+  (m?" "+m+" "+t("minutes"):"");
+}
+
+function currentModeLabel(){
+ return t(
+  selectedMode==="mobil"?"car":
+  selectedMode==="motor"?"motor":"walking"
+ );
+}
+
+function updateRouteStatus(){
+ if(routeState==="location"){
+  $("routeStatus").textContent=t("locationWait");
+ }else if(routeState==="loading"){
+  $("routeStatus").textContent=
+   t("routeWait")+" "+currentModeLabel()+"...";
+ }else if(routeState==="success"){
+  $("routeStatus").textContent=
+   t("routeDone")+" "+currentModeLabel()+".";
+ }else if(routeState==="error"){
+  $("routeStatus").textContent=
+   t("routeFailed")+": "+routeError;
+ }else{
+  $("routeStatus").textContent="";
+ }
+}
+
+function updateRouteStats(){
+ if(lastDistance===null||lastDuration===null)return;
+
+ $("routeDistance").textContent=
+  lastDistance.toLocaleString(
+   lang==="id"?"id-ID":"en-US",
+   {
+    minimumFractionDigits:1,
+    maximumFractionDigits:1
+   }
+  )+" km";
+
+ $("routeDuration").textContent=
+  formatTime(lastDuration);
+}
+
+function clearRoute(){
+ routeToken++;
+ activeFacility=null;
+ routeLayer.clearLayers();
+ routeState="idle";
+ lastDistance=null;
+ lastDuration=null;
+
+ $("routeCard").hidden=true;
+ $("routeStats").hidden=true;
+ $("routeNav").hidden=true;
+}
+
+async function calculateRoute(){
+ if(!activeFacility)return;
+
+ const token=++routeToken;
+ const facility=activeFacility;
+ const mode=selectedMode;
+
+ routeLayer.clearLayers();
+ $("routeStats").hidden=true;
+ $("routeNav").hidden=true;
+
+ routeState="location";
+ updateRouteStatus();
+
+ try{
+  const start=await getUserLocation();
+
+  if(token!==routeToken)return;
+
+  routeState="loading";
+  updateRouteStatus();
+
+  const destination=facility.latlng;
+
+  const request={
+   locations:[
+    {lat:start.lat,lon:start.lng},
+    {lat:destination.lat,lon:destination.lng}
+   ],
+   costing:profiles[mode],
+   units:"km",
+   shape_format:"polyline6"
+  };
+
+  if(mode==="motor"){
+   request.costing_options={
+    motorcycle:{
+     use_highway:0,
+     use_trails:0
+    }
+   };
+  }
+
+  const url=
+   "https://valhalla1.openstreetmap.de/route?json="+
+   encodeURIComponent(JSON.stringify(request));
+
+  const response=await fetch(url);
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status);
+  }
+
+  const data=await response.json();
+
+  if(token!==routeToken)return;
+
+  if(!data.trip?.legs?.length||
+     !data.trip.summary){
+   throw new Error(t("noRoute"));
+  }
+
+  const coords=[];
+
+  for(const leg of data.trip.legs){
+   if(typeof leg.shape!=="string")continue;
+
+   const part=decodePolyline6(leg.shape);
+
+   if(coords.length&&part.length){
+    part.shift();
+   }
+
+   coords.push(...part);
+  }
+
+  if(coords.length<2){
+   throw new Error(t("noRoute"));
+  }
+
+  const summary=data.trip.summary;
+
+  if(!Number.isFinite(summary.length)||
+     !Number.isFinite(summary.time)){
+   throw new Error(t("noRoute"));
+  }
+
+  const line=L.polyline(coords,{
+   pane:"routing",
+   color:"#2678de",
+   weight:5,
+   opacity:.92,
+   lineCap:"round",
+   lineJoin:"round",
+   interactive:false
+  }).addTo(routeLayer);
+
+  L.circleMarker(start,{
+   pane:"routing",
+   radius:7,
+   color:"white",
+   weight:3,
+   fillColor:"#2678de",
+   fillOpacity:1
+  }).addTo(routeLayer);
+
+  L.circleMarker(destination,{
+   pane:"routing",
+   radius:7,
+   color:"white",
+   weight:3,
+   fillColor:"#db394c",
+   fillOpacity:1
+  }).addTo(routeLayer);
+
+  if(!map.hasLayer(routeLayer)){
+   routeLayer.addTo(map);
+  }
+
+  map.fitBounds(line.getBounds(),{
+   padding:[45,45],
+   maxZoom:16
+  });
+
+  lastDistance=summary.length;
+  lastDuration=summary.time;
+
+  updateRouteStats();
+  $("routeStats").hidden=false;
+
+  routeState="success";
+  updateRouteStatus();
+
+  $("routeNav").href=
+   directionsURL(destination,mode);
+  $("routeNav").hidden=false;
+
+ }catch(error){
+  if(token!==routeToken)return;
+
+  routeLayer.clearLayers();
+
+  routeState="error";
+  routeError=error.message;
+  updateRouteStatus();
+
+  $("routeNav").href=
+   directionsURL(facility.latlng,mode);
+  $("routeNav").hidden=false;
+ }
+}
+
+function showRoute(f){
+ activeFacility=f;
+ $("routeTarget").textContent=
+  f.properties.nama_faske||t("noName");
+
+ $("routeCard").hidden=false;
+
+ if(innerWidth<=760){
+  $("sidebar").classList.remove("open");
+ }
+
+ calculateRoute();
+}
+
+document.querySelectorAll(".mode").forEach(button=>{
+ button.addEventListener("click",()=>{
+  if(button.dataset.mode===selectedMode)return;
+
+  selectedMode=button.dataset.mode;
+
+  document.querySelectorAll(".mode").forEach(b=>{
+   const active=b.dataset.mode===selectedMode;
+   b.classList.toggle("active",active);
+   b.setAttribute("aria-pressed",String(active));
+  });
+
+  if(activeFacility)calculateRoute();
+ });
+});
+
+$("closeRoute").addEventListener(
+ "click",clearRoute
+);
+
+L.control.layers(
+ {"Google Road":basemap},
+ overlays,
+ {collapsed:true,position:"topright"}
+).addTo(map);
+
+/* ====================================
+   10. FILTER FASKES
+==================================== */
+
+const types=[...new Set(
+ facilities.map(f=>text(f.properties.jenis))
+  .filter(Boolean)
+)].sort((a,b)=>a.localeCompare(b,"id"));
+
+const districts=[...new Set(
+ facilities.map(f=>text(f.properties.kecamatan))
+  .filter(Boolean)
+)].sort((a,b)=>a.localeCompare(b,"id"));
+
+const groups=[...new Set(
+ types.map(groupOf)
+)];
+
+function addOption(select,value,label){
+ const option=document.createElement("option");
+ option.value=value;
+ option.textContent=label;
+ select.appendChild(option);
+}
+
+function updateFilters(){
+ const oldGroup=$("groupFilter").value;
+ const oldType=$("typeFilter").value;
+ const oldDistrict=$("districtFilter").value;
+
+ const groupFilter=$("groupFilter");
+ const typeFilter=$("typeFilter");
+ const districtFilter=$("districtFilter");
+
+ groupFilter.replaceChildren();
+ addOption(groupFilter,"",t("allGroups"));
+
+ groups.forEach(g=>{
+  addOption(groupFilter,g,groupName(g));
+ });
+
+ groupFilter.value=oldGroup;
+
+ typeFilter.replaceChildren();
+ addOption(typeFilter,"",t("allTypes"));
+
+ types
+  .filter(v=>!oldGroup||groupOf(v)===oldGroup)
+  .forEach(v=>{
+   addOption(typeFilter,v,typeName(v));
+  });
+
+ typeFilter.value=oldType;
+
+ districtFilter.replaceChildren();
+ addOption(districtFilter,"",t("allDistricts"));
+
+ districts.forEach(d=>{
+  addOption(districtFilter,d,d);
+ });
+
+ districtFilter.value=oldDistrict;
+}
+
+function matchingFacilities(){
+ const query=norm($("search").value);
+
+ return facilities.filter(f=>{
+  const p=f.properties;
+
+  const combined=[
+   p.nama_faske,
+   p.jenis,
+   typeName(p.jenis),
+   p.kategori_f,
+   p.kecamatan,
+   p.kelurahan
+  ].map(text).join(" ").toLocaleLowerCase("id");
+
+  return combined.includes(query)&&
+   (!$("groupFilter").value||
+    groupOf(p.jenis)===$("groupFilter").value)&&
+   (!$("typeFilter").value||
+    text(p.jenis)===$("typeFilter").value)&&
+   (!$("districtFilter").value||
+    text(p.kecamatan)===$("districtFilter").value);
+ });
+}
+
+function focusFacility(f){
+ if(!map.hasLayer(facilityGroup)){
+  facilityGroup.addTo(map);
+ }
+
+ map.flyTo(f.latlng,16,{duration:.6});
+ f.marker.openPopup();
+
+ if(innerWidth<=760){
+  $("sidebar").classList.remove("open");
+ }
+}
+
+/* ====================================
+   11. DAFTAR + RATING
+==================================== */
+
+function renderFacilities(){
+ let results=matchingFacilities();
+
+ if(sortNearest&&userLocation){
+  results=results.slice().sort(
+   (a,b)=>
+    userLocation.distanceTo(a.latlng)-
+    userLocation.distanceTo(b.latlng)
+  );
+ }
+
+ facilityGroup.clearLayers();
+
+ results.forEach(f=>{
+  facilityGroup.addLayer(f.marker);
+ });
+
+ $("count").textContent=
+  results.length+" "+t("results");
+
+ const list=$("facilityList");
+ list.replaceChildren();
+
+ if(!results.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=facilities.length?
+   t("noResults"):t("noData");
+
+  list.appendChild(empty);
+  return;
+ }
+
+ results.slice(0,100).forEach(f=>{
+  const card=document.createElement("article");
+  card.className="facility-card";
+
+  const name=document.createElement("div");
+  name.className="facility-name";
+  name.textContent=
+   f.properties.nama_faske||t("noName");
+
+  const rating=document.createElement("div");
+  rating.className="rating-display";
+
+  const starText=document.createElement("span");
+  starText.className="rating-stars";
+  starText.textContent=stars(getRating(f));
+
+  const ratingText=document.createElement("span");
+  ratingText.className="rating-text";
+
+  const value=getRating(f);
+
+  ratingText.textContent=value===null?
+   t("noRating"):
+   value.toFixed(1)+" / 5 · "+t("oneRating");
+
+  rating.append(starText,ratingText);
+
+  const meta=document.createElement("div");
+  meta.className="facility-meta";
+
+  const details=[
+   groupName(groupOf(f.properties.jenis)),
+   typeName(f.properties.jenis),
+   text(f.properties.kecamatan)
+  ];
+
+  if(sortNearest&&userLocation){
+   details.push(
+    (userLocation.distanceTo(f.latlng)/1000)
+     .toFixed(2)+" "+t("kmStraight")
+   );
+  }
+
+  meta.textContent=details.filter(Boolean).join(" • ");
+
+  const editorHolder=document.createElement("div");
+
+  const actions=document.createElement("div");
+  actions.className="card-actions";
+
+  const mapBtn=document.createElement("button");
+  mapBtn.className="btn";
+  mapBtn.textContent=t("viewMap");
+  mapBtn.onclick=()=>focusFacility(f);
+
+  const routeBtn=document.createElement("button");
+  routeBtn.className="btn blue";
+  routeBtn.textContent=t("viewRoute");
+  routeBtn.onclick=()=>showRoute(f);
+
+  const rateBtn=document.createElement("button");
+  rateBtn.className="rating-button";
+
+  rateBtn.textContent="⭐ "+t(
+   getRating(f)===null?"rate":"changeRate"
+  );
+
+  rateBtn.onclick=()=>{
+   if(editorHolder.childNodes.length){
+    editorHolder.replaceChildren();
+    return;
+   }
+
+   const editor=makeRatingEditor(
+    f,
+    ()=>{
+     // Simpan berhasil; refresh semua
+     // ringkasan rating di daftar dan popup.
+     refreshPopups();
+     renderFacilities();
+    },
+    ()=>{
+     editorHolder.replaceChildren();
+    }
+   );
+
+   editorHolder.appendChild(editor);
+  };
+
+  actions.append(mapBtn,routeBtn,rateBtn);
+
+  card.append(
+   name,
+   rating,
+   meta,
+   editorHolder,
+   actions
+  );
+
+  list.appendChild(card);
+ });
+
+ if(results.length>100){
+  const note=document.createElement("p");
+  note.className="note";
+  note.textContent=
+   "100 / "+results.length+" "+t("results");
+  list.appendChild(note);
+ }
+}
+
+/* ====================================
+   12. EVENT FILTER
+==================================== */
+
+$("groupFilter").addEventListener("change",()=>{
+ $("typeFilter").value="";
+ updateFilters();
+ renderFacilities();
+});
+
+$("typeFilter").addEventListener(
+ "change",renderFacilities
+);
+
+$("districtFilter").addEventListener(
+ "change",renderFacilities
+);
+
+$("search").addEventListener(
+ "input",renderFacilities
+);
+
+/* ====================================
+   13. LOKASI DAN FASKES TERDEKAT
+==================================== */
+
+$("locateBtn").addEventListener("click",async()=>{
+ try{
+  const location=await getUserLocation();
+  map.flyTo(location,15);
+  myMarker.openPopup();
+ }catch(error){
+  alert(error.message);
+ }
+});
+
+$("nearBtn").addEventListener("click",async()=>{
+ try{
+  const location=await getUserLocation();
+
+  sortNearest=true;
+  renderFacilities();
+
+  const results=matchingFacilities();
+
+  if(!results.length){
+   alert(t("noResults"));
+   return;
+  }
+
+  const nearest=results.reduce(
+   (a,b)=>
+    location.distanceTo(a.latlng)<=
+    location.distanceTo(b.latlng)?a:b
+  );
+
+  focusFacility(nearest);
+
+ }catch(error){
+  alert(error.message);
+ }
+});
+
+/* ====================================
+   14. RESET DAN LEGENDA
+==================================== */
+
+$("resetBtn").addEventListener("click",()=>{
+ $("search").value="";
+ $("groupFilter").value="";
+ $("typeFilter").value="";
+ $("districtFilter").value="";
+
+ sortNearest=false;
+
+ updateFilters();
+ renderFacilities();
+ clearRoute();
+ map.closePopup();
+ map.fitBounds(initialBounds);
+});
+
+$("mobileToggle").addEventListener("click",()=>{
+ $("sidebar").classList.toggle("open");
+});
+
+function updateLegendButton(){
+ $("legendBtn").textContent=
+  $("legendBody").hidden?
+   t("showLegend"):t("hideLegend");
+}
+
+$("legendBtn").addEventListener("click",()=>{
+ $("legendBody").hidden=
+  !$("legendBody").hidden;
+
+ updateLegendButton();
+});
+
+/* ====================================
+   15. BAHASA ID / EN
+==================================== */
+
+function setLanguage(next){
+ lang=next;
+
+ try{
+  localStorage.setItem("fastrack_lang",lang);
+ }catch(e){}
+
+ document.documentElement.lang=lang;
+
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  el.textContent=t(el.dataset.i18n);
+ });
+
+ document.querySelectorAll("[data-lang]").forEach(btn=>{
+  const active=btn.dataset.lang===lang;
+  btn.classList.toggle("active",active);
+  btn.setAttribute("aria-pressed",String(active));
+ });
+
+ $("search").placeholder=t("searchPlaceholder");
+
+ updateFilters();
+ refreshPopups();
+ renderFacilities();
+ updateLegendButton();
+ updateRouteStatus();
+ updateRouteStats();
+
+ if(myMarker){
+  myMarker.setPopupContent(t("yourLocation"));
+ }
+
+ if(activeFacility){
+  $("routeTarget").textContent=
+   activeFacility.properties.nama_faske||
+   t("noName");
+ }
+}
+
+document.querySelectorAll("[data-lang]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  setLanguage(btn.dataset.lang);
+ });
+});
+
+/* ====================================
+   16. INISIALISASI
+==================================== */
+
+setLanguage(lang);
+/* 17. INTEGRASI STORYMAP UAS */
+if(window.parent!==window && new URLSearchParams(location.search).get('embed')==='1'){
+ const origin=location.protocol==='file:'?'*':location.origin;
+ const notify=data=>window.parent.postMessage(data,origin);
+ function focusDistrict(d){
+  if(d!==''&&!districts.includes(d))return;
+  $("search").value="";$("groupFilter").value="";$("typeFilter").value="";$("districtFilter").value=d;sortNearest=false;
+  updateFilters();renderFacilities();clearRoute();map.closePopup();
+  if(!map.hasLayer(facilityGroup))facilityGroup.addTo(map);
+  let bounds;
+  if(d){const canonical=v=>String(v||'').toLowerCase().replace(/\s/g,'');const fs=json_KecamatanJakartaTimur_ln_3.features.filter(f=>canonical(f.properties.WADMKC)===canonical(d));if(fs.length)bounds=L.geoJSON({type:'FeatureCollection',features:fs}).getBounds();if(!bounds?.isValid())bounds=L.latLngBounds(matchingFacilities().map(f=>f.latlng));}
+  else bounds=overlays['Jakarta Timur']?.getBounds()||initialBounds;
+  map.invalidateSize();if(bounds?.isValid())map.fitBounds(bounds,{padding:[24,24],maxZoom:15,animate:false});
+  notify({type:'fastrack:focused',district:d,count:matchingFacilities().length});
+ }
+ window.addEventListener('message',e=>{if(e.source!==window.parent||(location.protocol!=='file:'&&e.origin!==location.origin))return;if(e.data?.type==='fastrack:hello')notify({type:'fastrack:ready'});if(e.data?.type==='fastrack:focus'&&typeof e.data.district==='string')focusDistrict(e.data.district);});
+ notify({type:'fastrack:ready'});
+}
+</script>
+</body>
+</html>
+
+
+
+
+
